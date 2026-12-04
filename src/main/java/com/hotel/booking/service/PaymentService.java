@@ -41,7 +41,6 @@ public class PaymentService {
     public Payment pay(String bookingId, String idempotencyKey, PaymentMethod method, String instrument) {
         Booking booking = bookingService.get(bookingId);
 
-        // Serialises pay/cancel on one booking inside this JVM only; see README.
         synchronized (booking) {
             Optional<Payment> previous = paymentRepository.findByIdempotencyKey(idempotencyKey);
             if (previous.isPresent()) {

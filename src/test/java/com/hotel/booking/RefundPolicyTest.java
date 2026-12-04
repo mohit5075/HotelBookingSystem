@@ -8,7 +8,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
-// a stay starting in N days begins between 24 * (N - 1) and 24 * N hours from now
 class RefundPolicyTest {
 
     private final TimeBasedRefundPolicy policy = new TimeBasedRefundPolicy();

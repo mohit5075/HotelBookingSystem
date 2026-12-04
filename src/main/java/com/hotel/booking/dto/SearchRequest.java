@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.util.Set;
 import org.springframework.format.annotation.DateTimeFormat;
 
-/**Dates are ISO (yyyy-MM-dd).*/
 public record SearchRequest(
         String city,
         String locality,

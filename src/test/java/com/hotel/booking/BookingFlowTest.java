@@ -11,7 +11,6 @@ import com.hotel.booking.model.PaymentMethod;
 import com.hotel.booking.model.Property;
 import org.junit.jupiter.api.Test;
 
-/** Payment and cancellation wired to real in-memory inventory, to check rooms are held and released. */
 class BookingFlowTest {
 
     private final TestSetup app = new TestSetup();
@@ -61,7 +60,6 @@ class BookingFlowTest {
         assertThatThrownBy(() -> app.cancellationService.cancel(first.id()))
                 .isInstanceOf(InvalidBookingStateException.class);
 
-        // one room was freed, not two: the next booking works and the one after is sold out
         app.bookingService.book(app.request(twoRooms, TestSetup.stay(5, 7), 2));
         assertThatThrownBy(() -> app.bookingService.book(app.request(twoRooms, TestSetup.stay(5, 7), 2)))
                 .isInstanceOf(RoomNotAvailableException.class);
