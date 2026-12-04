@@ -68,10 +68,20 @@ Rooms held per room type per night are tracked in `InventoryRepository`. `tryRes
 - A pending booking holds its room until it is paid, fails, or is cancelled.
 - No authentication or authorisation (out of scope); guests are identified only by `guestName`.
 
-## With more time
+## Future work
 
-- Expire unpaid `PENDING_PAYMENT` holds after a timeout (scheduled job).
-- Real persistence (JPA) with optimistic locking / conditional updates for inventory; pagination for search.
-- Persist and reuse idempotency keys with a TTL and a request fingerprint check, so a reused key with a different payload is rejected.
-- Dynamic pricing driven by occupancy and seasons; per-property cancellation policies.
-- Publish booking events (Kafka) and add owner-facing inventory management (block dates, change room counts).
+### How to extend what exists
+- **New search filter:** add a `@Component` implementing `SearchFilter` (and a field on `SearchQuery`/`SearchRequest` if it needs input). `SearchService` does not change.
+- **New payment method:** add a `PaymentMethod` value and a `@Component` implementing `PaymentStrategy`. Replace the mock logic with a real gateway call inside the strategy.
+- **New cancellation rules:** add a `RefundPolicy` implementation, for example one chosen per property or season.
+- **New pricing rules:** add a `PricingStrategy` implementation (occupancy-based, seasonal) and select it with `hotel.pricing.strategy`.
+- **Different storage:** implement the repository interfaces (for example with JPA) and remove the in-memory classes.
+
+### Known gaps and next steps
+- Expire unpaid `PENDING_PAYMENT` bookings after a timeout (scheduled job); today they hold their room until paid or cancelled.
+- Real persistence with optimistic locking or a conditional update for inventory, so overbooking is prevented across several application instances (the current locking is JVM-level only).
+- Persist idempotency keys with a TTL and a request fingerprint, so a reused key with a different payload is rejected.
+- Handle a refund that fails after the booking is cancelled (for example a `REFUND_PENDING` state with retry).
+- Pagination and indexing for search (by city and date); today it scans all properties.
+- Owner-facing inventory management (block dates, change room counts) and per-property cancellation policies.
+- Authentication and authorisation (out of scope here), and publishing booking events to other systems.
